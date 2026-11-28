@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,219 +6,613 @@
     <title>Bug Tracking System</title>
 
     <style>
+        :root {
+            --bg-app: #0b1120;
+            --bg-surface: #111827;
+            --bg-card: #161f33;
+            --bg-input: #0f172a;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-focus: #3b82f6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --critical: #ef4444;
+            --critical-bg: rgba(239, 68, 68, 0.12);
+            --high: #f97316;
+            --high-bg: rgba(249, 115, 22, 0.12);
+            --medium: #eab308;
+            --medium-bg: rgba(234, 179, 8, 0.12);
+            --low: #22c55e;
+            --low-bg: rgba(34, 197, 94, 0.12);
+            --resolved: #10b981;
+            --resolved-bg: rgba(16, 185, 129, 0.14);
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background: radial-gradient(circle at top right, #1e293b 0%, var(--bg-app) 55%);
+            color: var(--text-primary);
             margin: 0;
-            padding: 25px;
-            color: #1f2937;
+            min-height: 100vh;
+            line-height: 1.5;
         }
 
-        .container {
-            max-width: 850px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(11, 17, 32, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
-        h1 {
+        .topbar-inner {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .brand p {
+            margin: 0;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .sound-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+        }
+
+        .sound-button:hover {
+            background: #1e293b;
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .sound-button.active {
+            background: rgba(59, 130, 246, 0.18);
+            border-color: rgba(59, 130, 246, 0.55);
+            color: #93c5fd;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        #alertBanner {
+            display: none;
+            background: linear-gradient(90deg, #b91c1c, #dc2626, #b91c1c);
+            color: #ffffff;
             text-align: center;
-            color: #1d4ed8;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            padding: 15px 20px;
+            margin-bottom: 22px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(254, 202, 202, 0.45);
+            box-shadow: 0 0 28px rgba(220, 38, 38, 0.45);
+            animation: pulse 0.7s infinite alternate;
         }
 
+        @keyframes pulse {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.78; transform: scale(0.995); }
+        }
+
+        /* Stats Strip */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-card.stat-critical .stat-value { color: #fca5a5; }
+        .stat-card.stat-open .stat-value { color: #93c5fd; }
+        .stat-card.stat-resolved .stat-value { color: #6ee7b7; }
+
+        /* Two-Column Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 370px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .panel-sticky {
+            position: sticky;
+            top: 88px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Form Styling */
         label {
             display: block;
             margin-top: 14px;
-            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        label:first-of-type {
+            margin-top: 0;
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 11px;
-            margin-top: 6px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
+            padding: 11px 13px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            font-size: 0.94rem;
+            font-family: inherit;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
         textarea {
-            min-height: 90px;
+            min-height: 105px;
             resize: vertical;
         }
 
         button {
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             padding: 10px 14px;
-            margin: 8px 5px 0 0;
             cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
         }
 
-        button:hover {
-            opacity: 0.88;
+        button:active {
+            transform: translateY(1px);
         }
 
         .add-button {
             width: 100%;
-            background: #2563eb;
-            color: white;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
             margin-top: 18px;
-            padding: 12px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
         }
 
-        .sound-button {
-            display: block;
-            margin: 15px auto;
-            background: #111827;
-            color: white;
-        }
-
-        .bug {
-            background: #f2f5f9;
-            padding: 16px;
-            margin-top: 14px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            overflow-wrap: anywhere;
-        }
-
-        .bug.critical {
-            background: #fff0f0;
-            border: 1px solid #fecaca;
-            border-left: 6px solid #dc2626;
-        }
-
-        .bug.high {
-            background: #fff7ed;
-            border: 1px solid #fed7aa;
-            border-left: 6px solid #f97316;
-        }
-
-        .bug.medium {
-            background: #fefce8;
-            border-left: 6px solid #eab308;
-        }
-
-        .bug.low {
-            background: #f0fdf4;
-            border-left: 6px solid #16a34a;
-        }
-
-        .critical-text {
-            color: #dc2626;
-            font-weight: bold;
-            font-size: 17px;
-        }
-
-        .high-text {
-            color: #c2410c;
-            font-weight: bold;
-        }
-
-        .status {
-            display: inline-block;
-            background: #dbeafe;
-            color: #1d4ed8;
-            padding: 4px 8px;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-
-        .update-button {
-            background: #2563eb;
-            color: white;
-        }
-
-        .delete-button {
-            background: #dc2626;
-            color: white;
-        }
-
-        #alertBanner {
-            display: none;
-            background: #dc2626;
-            color: white;
-            text-align: center;
-            font-weight: bold;
-            font-size: 20px;
-            padding: 18px;
-            margin: 15px 0;
-            border-radius: 8px;
-            animation: pulse 0.7s infinite alternate;
-        }
-
-        @keyframes pulse {
-            from { opacity: 1; }
-            to { opacity: 0.65; }
+        .add-button:hover {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
         }
 
         #message {
-            margin-top: 12px;
-            font-weight: bold;
+            margin: 14px 0 0;
+            min-height: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        /* Filter Tabs */
+        .filter-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .filter-chip:hover {
+            color: var(--text-primary);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+
+        .filter-chip.active {
+            background: rgba(59, 130, 246, 0.18);
+            border-color: rgba(59, 130, 246, 0.55);
+            color: #93c5fd;
+        }
+
+        /* Bug Cards */
+        #bugs {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .bug {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            border-left: 5px solid var(--text-muted);
+            overflow-wrap: anywhere;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .bug:hover {
+            border-color: rgba(148, 163, 184, 0.32);
+        }
+
+        .bug.critical {
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.11), rgba(22, 31, 51, 0.95));
+            border-color: rgba(239, 68, 68, 0.32);
+            border-left: 5px solid var(--critical);
+        }
+
+        .bug.high {
+            border-left: 5px solid var(--high);
+        }
+
+        .bug.medium {
+            border-left: 5px solid var(--medium);
+        }
+
+        .bug.low {
+            border-left: 5px solid var(--low);
+        }
+
+        .bug-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .bug h3 {
+            margin: 0;
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .critical-text {
+            color: #fca5a5 !important;
+        }
+
+        .high-text {
+            color: #fdba74 !important;
+        }
+
+        .bug-description {
+            margin: 0 0 14px;
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+            white-space: pre-wrap;
+        }
+
+        .bug-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .priority-badge.critical { background: var(--critical-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .priority-badge.high { background: var(--high-bg); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.35); }
+        .priority-badge.medium { background: var(--medium-bg); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+        .priority-badge.low { background: var(--low-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(59, 130, 246, 0.16);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .status.resolved {
+            background: var(--resolved-bg);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .bug-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .update-button {
+            background: rgba(37, 99, 235, 0.18);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            padding: 7px 12px;
+            font-size: 0.82rem;
+        }
+
+        .update-button:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .delete-button {
+            background: rgba(220, 38, 38, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 7px 12px;
+            font-size: 0.82rem;
+        }
+
+        .delete-button:hover {
+            background: #dc2626;
+            color: #ffffff;
         }
 
         .empty-message {
-            color: #64748b;
+            color: var(--text-muted);
             text-align: center;
-            padding: 18px;
+            padding: 36px 18px;
+            margin: 0;
+            border: 1px dashed var(--border-subtle);
+            border-radius: var(--radius-md);
+            font-size: 0.94rem;
+        }
+
+        @media (max-width: 920px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-sticky {
+                position: static;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .workspace {
+                padding: 16px;
+            }
+
+            .topbar-inner {
+                padding: 12px 16px;
+            }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
-    <h1>🐞 Bug Tracking System</h1>
-    <p style="text-align:center;">
-        Report, track, and manage software bugs.
-    </p>
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">🐞</div>
+            <div>
+                <h1>Bug Tracking System</h1>
+                <p>Report, track, and manage software bugs.</p>
+            </div>
+        </div>
 
-    <button type="button" id="soundButton" class="sound-button">
-        🔔 Enable Sound
-    </button>
+        <button type="button" id="soundButton" class="sound-button">
+            🔔 Enable Sound
+        </button>
+    </div>
+</header>
 
+<main class="workspace">
     <div id="alertBanner" role="alert" aria-live="assertive">
         🚨 CRITICAL BUG DETECTED! 🚨
     </div>
 
-    <h2>Report a New Bug</h2>
+    <section class="stats-grid" aria-label="Bug summary">
+        <div class="stat-card">
+            <span class="stat-label">Total Bugs</span>
+            <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-card stat-open">
+            <span class="stat-label">Open</span>
+            <span class="stat-value" id="statOpen">0</span>
+        </div>
+        <div class="stat-card stat-critical">
+            <span class="stat-label">Critical</span>
+            <span class="stat-value" id="statCritical">0</span>
+        </div>
+        <div class="stat-card stat-resolved">
+            <span class="stat-label">Resolved</span>
+            <span class="stat-value" id="statResolved">0</span>
+        </div>
+    </section>
 
-    <form id="bugForm">
-        <label for="title">Bug Title</label>
-        <input type="text" id="title"
-               placeholder="Enter bug title" required>
+    <div class="dashboard-grid">
+        <section class="panel panel-sticky" aria-labelledby="reportHeading">
+            <div class="panel-header">
+                <h2 class="panel-title" id="reportHeading">Report a New Bug</h2>
+            </div>
 
-        <label for="description">Description</label>
-        <textarea id="description"
-                  placeholder="Describe the bug" required></textarea>
+            <form id="bugForm">
+                <label for="title">Bug Title</label>
+                <input type="text" id="title"
+                       placeholder="Enter bug title" required>
 
-        <label for="priority">Priority</label>
-        <select id="priority" required>
-            <option value="LOW">LOW</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="HIGH">HIGH</option>
-            <option value="CRITICAL">CRITICAL</option>
-        </select>
+                <label for="description">Description</label>
+                <textarea id="description"
+                          placeholder="Describe the bug" required></textarea>
 
-        <button type="submit" class="add-button">
-            ➕ Add Bug
-        </button>
-    </form>
+                <label for="priority">Priority</label>
+                <select id="priority" required>
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                </select>
 
-    <p id="message" role="status"></p>
+                <button type="submit" class="add-button">
+                    ➕ Add Bug
+                </button>
+            </form>
 
-    <h2>Reported Bugs</h2>
-    <div id="bugs">
-        <p class="empty-message">Loading bugs...</p>
+            <p id="message" role="status"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="listHeading">
+            <div class="panel-header">
+                <h2 class="panel-title" id="listHeading">Reported Bugs</h2>
+                <div class="filter-bar" role="group" aria-label="Filter bugs">
+                    <button type="button" class="filter-chip active" data-filter="ALL">All</button>
+                    <button type="button" class="filter-chip" data-filter="OPEN">Open</button>
+                    <button type="button" class="filter-chip" data-filter="CRITICAL">Critical</button>
+                    <button type="button" class="filter-chip" data-filter="RESOLVED">Resolved</button>
+                </div>
+            </div>
+
+            <div id="bugs">
+                <p class="empty-message">Loading bugs...</p>
+            </div>
+        </section>
     </div>
-</div>
+</main>
 
 <script>
     const API_URL = "/api/bugs";
@@ -227,12 +620,29 @@
     let soundEnabled = false;
     let audioContext = null;
     let bannerTimer = null;
+    let allBugs = [];
+    let activeFilter = "ALL";
 
     const bugForm = document.getElementById("bugForm");
     const bugsContainer = document.getElementById("bugs");
     const message = document.getElementById("message");
     const soundButton = document.getElementById("soundButton");
     const alertBanner = document.getElementById("alertBanner");
+    const statTotal = document.getElementById("statTotal");
+    const statOpen = document.getElementById("statOpen");
+    const statCritical = document.getElementById("statCritical");
+    const statResolved = document.getElementById("statResolved");
+    const filterButtons = document.querySelectorAll(".filter-chip");
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            activeFilter = button.dataset.filter || "ALL";
+            filterButtons.forEach(function (btn) {
+                btn.classList.toggle("active", btn === button);
+            });
+            renderBugs();
+        });
+    });
 
     // Enable or mute sound. Browsers require a user interaction.
     soundButton.addEventListener("click", async function () {
@@ -257,9 +667,11 @@
 
             if (soundEnabled) {
                 soundButton.textContent = "🔇 Mute Sound";
+                soundButton.classList.add("active");
                 playPrioritySound("LOW"); // Short test tone
             } else {
                 soundButton.textContent = "🔔 Enable Sound";
+                soundButton.classList.remove("active");
             }
         } catch (error) {
             console.error("Could not enable sound:", error);
@@ -371,6 +783,134 @@
         }, 5000);
     }
 
+    function updateStats(bugs) {
+        const list = Array.isArray(bugs) ? bugs : [];
+        const openCount = list.filter(function (b) {
+            return String(b.status || "OPEN").toUpperCase() !== "RESOLVED";
+        }).length;
+        const criticalCount = list.filter(function (b) {
+            return String(b.priority || "LOW").toUpperCase() === "CRITICAL";
+        }).length;
+        const resolvedCount = list.filter(function (b) {
+            return String(b.status || "OPEN").toUpperCase() === "RESOLVED";
+        }).length;
+
+        statTotal.textContent = String(list.length);
+        statOpen.textContent = String(openCount);
+        statCritical.textContent = String(criticalCount);
+        statResolved.textContent = String(resolvedCount);
+    }
+
+    function renderBugs() {
+        bugsContainer.replaceChildren();
+
+        if (!Array.isArray(allBugs) || allBugs.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-message";
+            empty.textContent = "No bugs reported yet.";
+            bugsContainer.appendChild(empty);
+            return;
+        }
+
+        const filteredBugs = allBugs.filter(function (bug) {
+            const priority = String(bug.priority || "LOW").toUpperCase();
+            const status = String(bug.status || "OPEN").toUpperCase();
+
+            if (activeFilter === "OPEN") return status !== "RESOLVED";
+            if (activeFilter === "RESOLVED") return status === "RESOLVED";
+            if (activeFilter === "CRITICAL") return priority === "CRITICAL";
+            return true;
+        });
+
+        if (filteredBugs.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-message";
+            empty.textContent = "No bugs match the selected filter.";
+            bugsContainer.appendChild(empty);
+            return;
+        }
+
+        filteredBugs.forEach(function (bug) {
+            const priority = String(bug.priority || "LOW").toUpperCase();
+            const status = String(bug.status || "OPEN").toUpperCase();
+
+            const card = document.createElement("div");
+            card.className = "bug";
+
+            if (["CRITICAL", "HIGH", "MEDIUM", "LOW"].includes(priority)) {
+                card.classList.add(priority.toLowerCase());
+            }
+
+            const topRow = document.createElement("div");
+            topRow.className = "bug-top";
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                "#" + bug.id + " - " + (bug.title || "Untitled bug");
+
+            if (priority === "CRITICAL") {
+                heading.className = "critical-text";
+                heading.textContent =
+                    "🚨 CRITICAL BUG 🚨 | " + heading.textContent;
+            } else if (priority === "HIGH") {
+                heading.className = "high-text";
+            }
+
+            const badges = document.createElement("div");
+            badges.className = "badges";
+
+            const priorityBadge = document.createElement("span");
+            priorityBadge.className = "badge priority-badge " +
+                (["CRITICAL", "HIGH", "MEDIUM", "LOW"].includes(priority)
+                    ? priority.toLowerCase()
+                    : "low");
+            priorityBadge.textContent = priority;
+
+            const statusBadge = document.createElement("span");
+            statusBadge.className = "status" + (status === "RESOLVED" ? " resolved" : "");
+            statusBadge.textContent = status;
+
+            badges.append(priorityBadge, statusBadge);
+            topRow.append(heading, badges);
+
+            const description = document.createElement("p");
+            description.className = "bug-description";
+            description.textContent =
+                bug.description || "No description provided.";
+
+            const metaRow = document.createElement("div");
+            metaRow.className = "bug-meta";
+
+            const priorityText = document.createElement("span");
+            priorityText.style.fontSize = "0.8rem";
+            priorityText.style.color = "var(--text-muted)";
+            priorityText.textContent = "Priority: " + priority;
+
+            const actions = document.createElement("div");
+            actions.className = "bug-actions";
+
+            const updateButton = document.createElement("button");
+            updateButton.className = "update-button";
+            updateButton.textContent = "✅ Mark Resolved";
+            updateButton.addEventListener("click", function () {
+                updateBugStatus(bug);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-button";
+            deleteButton.textContent = "🗑️ Delete";
+            deleteButton.addEventListener("click", function () {
+                deleteBug(bug.id);
+            });
+
+            actions.append(updateButton, deleteButton);
+            metaRow.append(priorityText, actions);
+
+            card.append(topRow, description, metaRow);
+            bugsContainer.appendChild(card);
+        });
+    }
+
     // Load bugs from the Spring Boot REST API.
     async function loadBugs() {
         try {
@@ -380,80 +920,9 @@
                 throw new Error("Could not load bugs.");
             }
 
-            const bugs = await response.json();
-            bugsContainer.replaceChildren();
-
-            if (!Array.isArray(bugs) || bugs.length === 0) {
-                const empty = document.createElement("p");
-                empty.className = "empty-message";
-                empty.textContent = "No bugs reported yet.";
-                bugsContainer.appendChild(empty);
-                return;
-            }
-
-            bugs.forEach(function (bug) {
-                const priority = String(bug.priority || "LOW").toUpperCase();
-                const status = String(bug.status || "OPEN").toUpperCase();
-
-                const card = document.createElement("div");
-                card.className = "bug";
-
-                if (["CRITICAL", "HIGH", "MEDIUM", "LOW"].includes(priority)) {
-                    card.classList.add(priority.toLowerCase());
-                }
-
-                const heading = document.createElement("h3");
-                heading.textContent =
-                    "#" + bug.id + " - " + (bug.title || "Untitled bug");
-
-                if (priority === "CRITICAL") {
-                    heading.className = "critical-text";
-                    heading.textContent =
-                        "🚨 CRITICAL BUG 🚨 | " + heading.textContent;
-                } else if (priority === "HIGH") {
-                    heading.className = "high-text";
-                }
-
-                const description = document.createElement("p");
-                description.textContent =
-                    bug.description || "No description provided.";
-
-                const priorityLine = document.createElement("p");
-                priorityLine.textContent = "Priority: " + priority;
-
-                const statusLine = document.createElement("p");
-                statusLine.appendChild(document.createTextNode("Status: "));
-
-                const statusBadge = document.createElement("span");
-                statusBadge.className = "status";
-                statusBadge.textContent = status;
-                statusLine.appendChild(statusBadge);
-
-                const updateButton = document.createElement("button");
-                updateButton.className = "update-button";
-                updateButton.textContent = "✅ Mark Resolved";
-                updateButton.addEventListener("click", function () {
-                    updateBugStatus(bug);
-                });
-
-                const deleteButton = document.createElement("button");
-                deleteButton.className = "delete-button";
-                deleteButton.textContent = "🗑️ Delete";
-                deleteButton.addEventListener("click", function () {
-                    deleteBug(bug.id);
-                });
-
-                card.append(
-                    heading,
-                    description,
-                    priorityLine,
-                    statusLine,
-                    updateButton,
-                    deleteButton
-                );
-
-                bugsContainer.appendChild(card);
-            });
+            allBugs = await response.json();
+            updateStats(allBugs);
+            renderBugs();
         } catch (error) {
             console.error(error);
             bugsContainer.textContent =
@@ -473,7 +942,7 @@
 
         if (!bug.title || !bug.description) {
             message.textContent = "Please enter a title and description.";
-            message.style.color = "red";
+            message.style.color = "#fca5a5";
             return;
         }
 
@@ -491,7 +960,7 @@
             }
 
             message.textContent = "Bug added successfully!";
-            message.style.color = "green";
+            message.style.color = "#6ee7b7";
 
             bugForm.reset();
 
@@ -506,7 +975,7 @@
             console.error(error);
             message.textContent =
                 "Could not add the bug. Please try again.";
-            message.style.color = "red";
+            message.style.color = "#fca5a5";
         }
     });
 
@@ -531,14 +1000,14 @@
             }
 
             message.textContent = "Bug marked as resolved.";
-            message.style.color = "green";
+            message.style.color = "#6ee7b7";
 
             await loadBugs();
         } catch (error) {
             console.error(error);
             message.textContent =
                 "Could not update bug. Please try again.";
-            message.style.color = "red";
+            message.style.color = "#fca5a5";
         }
     }
 
@@ -558,14 +1027,14 @@
             }
 
             message.textContent = "Bug deleted successfully.";
-            message.style.color = "green";
+            message.style.color = "#6ee7b7";
 
             await loadBugs();
         } catch (error) {
             console.error(error);
             message.textContent =
                 "Could not delete bug. Please try again.";
-            message.style.color = "red";
+            message.style.color = "#fca5a5";
         }
     }
 
